@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Registration</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 500px; margin: 40px auto; padding: 0 20px; }
+  h1 { font-size: 1.4rem; }
+  form { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  input { flex: 1; padding: 8px; min-width: 150px; }
+  button { padding: 8px 16px; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+  #error { color: red; min-height: 1.2em; }
+</style>
+</head>
+<body>
+
+<h1>Student Registration</h1>
+
+<form id="studentForm">
+  <input type="text" id="name" placeholder="Full name" required>
+  <input type="email" id="email" placeholder="Email" required>
+  <button type="submit">Add Student</button>
+</form>
+<div id="error"></div>
+
+<table>
+  <thead>
+    <tr><th>Name</th><th>Email</th><th>Registered</th></tr>
+  </thead>
+  <tbody id="studentTable"></tbody>
+</table>
+
+<script>
+const form = document.getElementById('studentForm');
+const errorDiv = document.getElementById('error');
+const tableBody = document.getElementById('studentTable');
+
+async function loadStudents() {
+  const res = await fetch('/api/students');
+  const students = await res.json();
+  tableBody.innerHTML = students.map(s => `
+    <tr>
+      <td>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.email)}</td>
+      <td>${new Date(s.created_at).toLocaleDateString()}</td>
+    </tr>
+  `).join('');
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorDiv.textContent = '';
+
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+
+  const res = await fetch('/api/students', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email })
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    errorDiv.textContent = data.error || 'Something went wrong';
+    return;
+  }
+
+  form.reset();
+  loadStudents();
+});
+
+loadStudents();
+</script>
+
+</body>
+</html>

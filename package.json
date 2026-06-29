@@ -1,0 +1,14 @@
+{
+  "name": "student-registration-app",
+  "version": "1.0.0",
+  "description": "Tiny full-stack app: add & list students, backed by PostgreSQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "pg": "^8.11.5",
+    "dotenv": "^16.4.5"
+  }
+}
